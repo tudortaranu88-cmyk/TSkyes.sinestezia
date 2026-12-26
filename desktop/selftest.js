@@ -64,8 +64,8 @@ const RENDERER_L3 = `(async () => {
   const click = el => { const r = el.getBoundingClientRect(); const o = { bubbles: true, clientX: r.x + 5, clientY: r.y + 5, pointerId: 1, pointerType: 'mouse', button: 0, buttons: 1, isPrimary: true };
     el.dispatchEvent(new PointerEvent('pointerdown', o)); el.dispatchEvent(new MouseEvent('mousedown', o));
     el.dispatchEvent(new PointerEvent('pointerup', { ...o, buttons: 0 })); el.dispatchEvent(new MouseEvent('mouseup', { ...o, buttons: 0 })); el.dispatchEvent(new MouseEvent('click', { ...o, buttons: 0 })); };
-  for (let i = 0; i < 100 && !all('N3').length; i++) await sleep(100);
-  click(all('N3')[0]);
+  for (let i = 0; i < 100 && !all('L3').length; i++) await sleep(100);
+  click(all('L3')[0]);
   await sleep(800);
   const pages = __PAGES__;
   log.push('pagini sursă: ' + pages.length);

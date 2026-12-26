@@ -1,4 +1,4 @@
-// Bara de sus, discretă: numele aplicației + producătorul și selectorul de nivel (N1/N2/N3).
+// Bara de sus, discretă: numele aplicației + producătorul și selectorul de nivel (L1/L2/L3).
 // Deocamdată toate nivelurile sunt deblocate (test, fără plată).
 
 import React from 'react';
@@ -23,7 +23,7 @@ export function Header({ level, instrument, onLevelChange }: Props) {
       <View style={styles.levels}>
         {LEVELS.map(l => (
           <Pressable key={l} onPress={() => onLevelChange(l)} hitSlop={6} style={[styles.lvl, l === level && styles.lvlOn]}>
-            <Text style={[styles.lvlTxt, l === level && styles.lvlTxtOn]}>N{l}</Text>
+            <Text style={[styles.lvlTxt, l === level && styles.lvlTxtOn]}>L{l}</Text>
           </Pressable>
         ))}
       </View>

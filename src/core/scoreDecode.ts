@@ -78,13 +78,24 @@ export interface ScorePixels { rgba: Uint8Array; width: number; height: number; 
 /** Cum a fost citită ultima serie de pagini (pentru mesajul din Nivelul 3). */
 export const lastDecodeInfo: { pages: number; gray: number; debug: any[] } = { pages: 0, gray: 0, debug: [] };
 
+export interface DecodedScore {
+  melody: MelodyNote[];        // toate paginile, cap la cap (ca înainte)
+  pages: MelodyNote[][];       // aceleași note, grupate separat pe fiecare pagină
+}
+
 /**
- * Decodează una sau mai multe pagini (în ordine) în melodia completă.
- * Întâi cititorul pentru pagini scanate/fotografiate/PDF (scanDecode.ts: găsește banda oriunde în imagine,
- * corectează culorile, citește și portativul); dacă nu reușește, citirea directă a paginii exportate.
+ * Decodează una sau mai multe pagini (în ordine) în melodia completă, și separat pe fiecare pagină
+ * (pentru redarea individuală a unei singure partituri, Nivelul 3). Întâi cititorul pentru pagini
+ * scanate/fotografiate/PDF (scanDecode.ts: găsește banda oriunde în imagine, corectează culorile,
+ * citește și portativul); dacă nu reușește, citirea directă a paginii exportate.
+ *
+ * O pagină se termină mereu la finalul unui sistem (grup de măsuri întregi), deci granița dintre
+ * pagini cade mereu pe un hotar de măsură: re-împărțirea pe măsuri (buildMelody) dă aceleași note
+ * atât pe fiecare pagină în parte, cât și pe înșiruirea completă.
  */
-export function decodeScores(pages: ScorePixels[]): MelodyNote[] {
+export function decodeScoresDetailed(pages: ScorePixels[]): DecodedScore {
   const perBeat: RGB[] = [];
+  const pageCells: { col: number; row: number }[][] = [];
   let found = 0, gray = 0;
   lastDecodeInfo.debug = [];
   pages.forEach((p, i) => {
@@ -102,10 +113,19 @@ export function decodeScores(pages: ScorePixels[]): MelodyNote[] {
         throw new Error(who + (scanErr?.message ?? String(scanErr)));
       }
     }
+    pageCells.push(cells);
     found += cells.length;
     for (const c of cells) perBeat.push(cellColor(c.col, c.row));
   });
   if (!found) throw new Error('Nicio notă citită din partitură');
   lastDecodeInfo.pages = pages.length; lastDecodeInfo.gray = gray;
-  return buildMelody(perBeat);   // re-împarte pe măsuri exact ca la generare
+  return {
+    melody: buildMelody(perBeat),   // re-împarte pe măsuri exact ca la generare
+    pages: pageCells.map(cells => buildMelody(cells.map(c => cellColor(c.col, c.row)))),
+  };
+}
+
+/** Doar melodia completă (compatibilitate: teste, autotest). */
+export function decodeScores(pages: ScorePixels[]): MelodyNote[] {
+  return decodeScoresDetailed(pages).melody;
 }
